@@ -1,0 +1,752 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>КиноПоток</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  :root {
+    --black: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a25;
+    --gold: #c9a84c;
+    --gold-dim: #8a6e30;
+    --red: #e63946;
+    --text: #f0ede8;
+    --muted: #8a8799;
+    --border: rgba(201,168,76,0.15);
+  }
+
+  body {
+    font-family: 'Manrope', sans-serif;
+    background: var(--black);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 48px;
+    background: linear-gradient(to bottom, rgba(10,10,15,0.95) 0%, transparent 100%);
+    backdrop-filter: blur(4px);
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    color: var(--gold);
+    cursor: pointer;
+  }
+  .logo span { color: var(--text); }
+
+  .nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+    cursor: pointer;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .btn-search {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 18px;
+    transition: color 0.2s;
+    padding: 4px;
+  }
+  .btn-search:hover { color: var(--gold); }
+
+  .btn-signin {
+    background: none;
+    border: 1px solid var(--gold-dim);
+    color: var(--gold);
+    font-family: 'Manrope', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 8px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: 2px;
+  }
+  .btn-signin:hover {
+    background: var(--gold);
+    color: var(--black);
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    height: 92vh;
+    min-height: 600px;
+    display: flex;
+    align-items: flex-end;
+    padding: 0 48px 80px;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: 
+      linear-gradient(to right, rgba(10,10,15,0.97) 35%, rgba(10,10,15,0.4) 70%, transparent 100%),
+      linear-gradient(to top, rgba(10,10,15,1) 0%, rgba(10,10,15,0.2) 40%),
+      url('https://i.pinimg.com/736x/35/87/a6/3587a6cd29f779d19e235bc39b28d4a4.jpg') center/cover no-repeat;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--red);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    margin-bottom: 20px;
+    border-radius: 2px;
+  }
+
+  .hero-content {
+    position: relative;
+    max-width: 560px;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(42px, 5vw, 68px);
+    font-weight: 900;
+    line-height: 1.0;
+    letter-spacing: -2px;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .hero-meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+  .hero-meta span {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .hero-meta .dot {
+    width: 3px; height: 3px;
+    background: var(--muted);
+    border-radius: 50%;
+  }
+  .rating {
+    color: var(--gold);
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  .hero-desc {
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--muted);
+    max-width: 420px;
+    margin-bottom: 32px;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+  }
+
+  .btn-play {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--gold);
+    color: var(--black);
+    border: none;
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 14px 28px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: 2px;
+  }
+  .btn-play:hover { background: #e8c05a; transform: translateY(-1px); }
+
+  .play-icon {
+    width: 16px; height: 16px;
+    background: var(--black);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .play-icon::after {
+    content: '';
+    border: 4px solid transparent;
+    border-left: 7px solid var(--gold);
+    margin-left: 2px;
+  }
+
+  .btn-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.08);
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,0.12);
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 14px 24px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: 2px;
+    text-decoration: none;
+  }
+  .btn-info:hover { background: rgba(255,255,255,0.14); }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 32px;
+    right: 48px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .scroll-line {
+    width: 32px; height: 1px;
+    background: var(--gold-dim);
+    animation: pulse-line 2s ease-in-out infinite;
+  }
+  @keyframes pulse-line { 0%,100%{opacity:0.4} 50%{opacity:1} }
+
+  section {
+    padding: 60px 48px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 32px;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+  .section-title .accent { color: var(--gold); }
+
+  .see-all {
+    font-size: 12px;
+    color: var(--gold);
+    text-decoration: none;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .see-all:hover { opacity: 0.7; }
+
+  .movies-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 20px;
+  }
+
+  .movie-card {
+    cursor: pointer;
+    position: relative;
+  }
+
+  .movie-poster {
+    position: relative;
+    aspect-ratio: 2/3;
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--surface2);
+    margin-bottom: 12px;
+  }
+
+  .movie-poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+
+  .movie-card:hover .movie-poster img { transform: scale(1.05); }
+
+  .poster-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(10,10,15,0.9) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .movie-card:hover .poster-overlay { opacity: 1; }
+
+  .play-btn-overlay {
+    width: 48px; height: 48px;
+    background: var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    transform: scale(0.8);
+    transition: transform 0.3s;
+  }
+  .movie-card:hover .play-btn-overlay { transform: scale(1); }
+  .play-btn-overlay::after {
+    content: '';
+    border: 6px solid transparent;
+    border-left: 10px solid var(--black);
+    margin-left: 3px;
+  }
+
+  .movie-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 2px;
+  }
+  .badge-new { background: var(--red); color: #fff; }
+  .badge-top { background: var(--gold); color: var(--black); }
+
+  .movie-rating {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold);
+    background: rgba(10,10,15,0.7);
+    padding: 2px 7px;
+    border-radius: 2px;
+  }
+
+  .movie-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .movie-info {
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    gap: 8px;
+  }
+
+  .featured-banner {
+    margin: 0 48px 60px;
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+    height: 220px;
+    background: linear-gradient(135deg, var(--surface2) 0%, #1e1a35 100%);
+    display: flex;
+    align-items: center;
+    padding: 40px;
+  }
+
+  .banner-bg-text {
+    position: absolute;
+    right: 40px;
+    font-family: 'Playfair Display', serif;
+    font-size: 140px;
+    font-weight: 900;
+    color: rgba(201,168,76,0.05);
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .banner-content { position: relative; max-width: 500px; }
+
+  .banner-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+
+  .banner-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+  }
+
+  .banner-sub {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+
+  .genres-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 12px;
+  }
+
+  .genre-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 18px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .genre-chip::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(201,168,76,0.08) 0%, transparent 100%);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .genre-chip:hover { border-color: var(--gold-dim); }
+  .genre-chip:hover::before { opacity: 1; }
+
+  .genre-icon { font-size: 22px; margin-bottom: 8px; display: block; }
+  .genre-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    transition: color 0.2s;
+    letter-spacing: 0.04em;
+  }
+  .genre-chip:hover .genre-name { color: var(--text); }
+
+  .footer-strip {
+    border-top: 1px solid var(--border);
+    padding: 28px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .footer-links {
+    display: flex;
+    gap: 24px;
+  }
+  .footer-links a {
+    font-size: 11px;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--gold); }
+
+  .fade-up {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .fade-up.visible { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Кино<span>Поток</span></div>
+  <ul class="nav-links">
+    <li><a href="#">Главная</a></li>
+    <li><a href="#">Фильмы</a></li>
+    <li><a href="#">Сериалы</a></li>
+    <li><a href="#">Новинки</a></li>
+    <li><a href="#">Моё</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="btn-search">⌕</button>
+    <button class="btn-signin">Войти</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-badge">▶ Сейчас в топе</div>
+    <h1 class="hero-title">Дюна:<br><em>Часть вторая</em></h1>
+    <div class="hero-meta">
+      <span class="rating">★ 8.6</span>
+      <span class="dot"></span>
+      <span>2024</span>
+      <span class="dot"></span>
+      <span>166 мин</span>
+      <span class="dot"></span>
+      <span>18+</span>
+    </div>
+    <p class="hero-desc">Пол Атрейдес объединяется с Чани и фременами, чтобы отомстить за уничтожение его семьи. Его ждёт выбор между любовью и судьбой вселенной.</p>
+    <div class="hero-actions">
+      <button class="btn-play">
+        <span class="play-icon"></span>
+        Смотреть
+      </button>
+      <a class="btn-info">О фильме</a>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span class="scroll-line"></span>
+    Листайте
+  </div>
+</div>
+
+<section class="fade-up">
+  <div class="section-header">
+    <h2 class="section-title">Сейчас <span class="accent">смотрят</span></h2>
+    <a class="see-all">Все фильмы →</a>
+  </div>
+  <div class="movies-row">
+
+    <div class="movie-card">
+      <div class="movie-poster">
+        <img src="https://i.pinimg.com/736x/35/87/a6/3587a6cd29f779d19e235bc39b28d4a4.jpg" alt="">
+        <span class="movie-badge badge-top">Топ</span>
+        <span class="movie-rating">★ 8.6</span>
+        <div class="poster-overlay"><div class="play-btn-overlay"></div></div>
+      </div>
+      <div class="movie-title">Дюна: Часть вторая</div>
+      <div class="movie-info"><span>Фантастика</span><span>·</span><span>2024</span></div>
+    </div>
+
+    <div class="movie-card">
+      <div class="movie-poster">
+        <img src="https://i.pinimg.com/736x/e3/83/55/e38355041ec0d92c17231eb37e79dad3.jpg" alt="">
+        <span class="movie-badge badge-new">Новинка</span>
+        <span class="movie-rating">★ 7.9</span>
+        <div class="poster-overlay"><div class="play-btn-overlay"></div></div>
+      </div>
+      <div class="movie-title">Гладиатор II</div>
+      <div class="movie-info"><span>Боевик</span><span>·</span><span>2024</span></div>
+    </div>
+
+    <div class="movie-card">
+      <div class="movie-poster">
+        <img src="https://i.pinimg.com/1200x/4a/31/6e/4a316eb060bbaabc3cb270b19b3407a2.jpg" alt="">
+        <span class="movie-rating">★ 8.2</span>
+        <div class="poster-overlay"><div class="play-btn-overlay"></div></div>
+      </div>
+      <div class="movie-title">Оппенгеймер</div>
+      <div class="movie-info"><span>Драма</span><span>·</span><span>2023</span></div>
+    </div>
+
+    <div class="movie-card">
+      <div class="movie-poster">
+        <img src="https://i.pinimg.com/736x/ac/03/fe/ac03fee8bef20894291f224f949504d4.jpg" alt="">
+        <span class="movie-badge badge-new">Новинка</span>
+        <span class="movie-rating">★ 7.5</span>
+        <div class="poster-overlay"><div class="play-btn-overlay"></div></div>
+      </div>
+      <div class="movie-title">Чужой: Ромул</div>
+      <div class="movie-info"><span>Ужасы</span><span>·</span><span>2024</span></div>
+    </div>
+
+    <div class="movie-card">
+      <div class="movie-poster">
+        <img src="https://i.pinimg.com/1200x/0b/34/ce/0b34ce2145b475247577a5d438a199b0.jpg" alt="">
+        <span class="movie-rating">★ 8.8</span>
+        <div class="poster-overlay"><div class="play-btn-overlay"></div></div>
+      </div>
+      <div class="movie-title">Интерстеллар</div>
+      <div class="movie-info"><span>Фантастика</span><span>·</span><span>2014</span></div>
+    </div>
+
+  </div>
+</section>
+
+<div class="featured-banner fade-up">
+  <span class="banner-bg-text">PRO</span>
+  <div class="banner-content">
+    <div class="banner-label">✦ Премиум доступ</div>
+    <div class="banner-title">Смотрите без рекламы<br>и в 4K качестве</div>
+    <div class="banner-sub">Первые 30 дней бесплатно. Отмена в любой момент. Доступ к 12 000+ фильмов и сериалов.</div>
+    <button class="btn-play" style="display:inline-flex;">Попробовать бесплатно</button>
+  </div>
+</div>
+
+<section class="fade-up">
+  <div class="section-header">
+    <h2 class="section-title"><span class="accent">Новые</span> поступления</h2>
+    <a class="see-all">Все новинки →</a>
+  </div>
+  <div class="movies-row">
+
+    <div class="movie-card">
+      <div class="movie-poster">
+        <img src="https://i.pinimg.com/736x/ab/3d/63/ab3d6358c7ee93923de8caec086aa259.jpg" alt="">
+        <span class="movie-badge badge-new">Новинка</span>
+        <span class="movie-rating">★ 7.8</span>
+        <div class="poster-overlay"><div class="play-btn-overlay"></div></div>
+      </div>
+      <div class="movie-title">Бетмен навсегда</div>
+      <div class="movie-info"><span>Экшн</span><span>·</span><span>2025</span></div>
+    </div>
+
+    <div class="movie-card">
+      <div class="movie-poster">
+        <img src="https://i.pinimg.com/736x/65/4b/61/654b618a57982f129994af1657819f53.jpg" alt="">
+        <span class="movie-badge badge-new">Новинка</span>
+        <span class="movie-rating">★ 8.1</span>
+        <div class="poster-overlay"><div class="play-btn-overlay"></div></div>
+      </div>
+      <div class="movie-title">Тихое место III</div>
+      <div class="movie-info"><span>Триллер</span><span>·</span><span>2025</span></div>
+    </div>
+
+    <div class="movie-card">
+      <div class="movie-poster">
+        <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=400&q=80" alt="">
+        <span class="movie-rating">★ 8.5</span>
+        <div class="poster-overlay"><div class="play-btn-overlay"></div></div>
+      </div>
+      <div class="movie-title">Выживший</div>
+      <div class="movie-info"><span>Драма</span><span>·</span><span>2015</span></div>
+    </div>
+
+    <div class="movie-card">
+      <div class="movie-poster">
+        <img src="https://i.pinimg.com/736x/7b/03/50/7b03504d716142a09e23438c5ca51902.jpg" alt="">
+        <span class="movie-badge badge-new">Новинка</span>
+        <span class="movie-rating">★ 7.3</span>
+        <div class="poster-overlay"><div class="play-btn-overlay"></div></div>
+      </div>
+      <div class="movie-title">Звёздные врата</div>
+      <div class="movie-info"><span>Фантастика</span><span>·</span><span>2025</span></div>
+    </div>
+
+    <div class="movie-card">
+      <div class="movie-poster">
+        <img src="https://i.pinimg.com/736x/be/74/1a/be741a4f54eb666180549c7a98138416.jpg" alt="">
+        <span class="movie-rating">★ 8.0</span>
+        <div class="poster-overlay"><div class="play-btn-overlay"></div></div>
+      </div>
+      <div class="movie-title">Северная экспедиция</div>
+      <div class="movie-info"><span>Приключения</span><span>·</span><span>2024</span></div>
+    </div>
+
+  </div>
+</section>
+
+<section class="fade-up">
+  <div class="section-header">
+    <h2 class="section-title">По <span class="accent">жанрам</span></h2>
+  </div>
+  <div class="genres-grid">
+    <div class="genre-chip"><span class="genre-icon">🚀</span><span class="genre-name">Фантастика</span></div>
+    <div class="genre-chip"><span class="genre-icon">🔪</span><span class="genre-name">Триллер</span></div>
+    <div class="genre-chip"><span class="genre-icon">😂</span><span class="genre-name">Комедия</span></div>
+    <div class="genre-chip"><span class="genre-icon">💘</span><span class="genre-name">Романтика</span></div>
+    <div class="genre-chip"><span class="genre-icon">👻</span><span class="genre-name">Ужасы</span></div>
+    <div class="genre-chip"><span class="genre-icon">🎭</span><span class="genre-name">Драма</span></div>
+  </div>
+</section>
+
+<div class="footer-strip">
+  <div class="footer-logo">КиноПоток</div>
+  <div class="footer-links">
+    <a>О сервисе</a>
+    <a>Подписка</a>
+    <a>Справка</a>
+    <a>Контакты</a>
+  </div>
+  <div style="font-size:11px; color: var(--muted);">© 2025 КиноПоток</div>
+</div>
+
+<script>
+  const io = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-up').forEach(el => io.observe(el));
+
+  document.querySelectorAll('.movie-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const title = card.querySelector('.movie-title').textContent;
+      sendPrompt(`Расскажи подробнее о фильме "${title}"`);
+    });
+  });
+</script>
+</body>
+</html>
